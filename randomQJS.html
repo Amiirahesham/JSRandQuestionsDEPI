@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JS Exam</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    #exam-box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      max-width: 600px;
+      margin: auto;
+    }
+    #timer {
+      font-size: 20px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    #question {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .option {
+      display: block;
+      margin: 8px 0;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #333;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="exam-box">
+    <div id="timer">Time: 05:00</div>
+    <div id="question"></div>
+    <div id="options"></div>
+    <button id="nextBtn">Next</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Example Questions
+    const questions = [
+      {
+        q: "Which HTML tag is used to include JavaScript?",
+        options: ["<script>", "<js>", "<javascript>", "<code>"],
+        answer: 0
+      },
+      {
+        q: "Which symbol is used for comments in JavaScript?",
+        options: ["//", "<!-- -->", "#", "/* */"],
+        answer: 0
+      },
+      {
+        q: "Which function is used to print to the console?",
+        options: ["print()", "console.log()", "log()", "display()"],
+        answer: 1
+      },
+      {
+        q: "Which keyword is used to declare a variable in JS?",
+        options: ["int", "var", "let", "define"],
+        answer: 2
+      },
+      {
+        q: "Which operator is used for strict equality?",
+        options: ["==", "===", "=", "!="],
+        answer: 1
+      }
+    ];
+
+    let timeLeft = 300; // 5 min in seconds
+    const timerEl = document.getElementById("timer");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+
+    let shuffledQuestions = [...questions].sort(() => 0.5 - Math.random()); // shuffle once
+    let currentIndex = 0;
+    let score = 0;
+    let selected = null;
+
+    // Countdown timer
+    const countdown = setInterval(() => {
+      let min = Math.floor(timeLeft / 60);
+      let sec = timeLeft % 60;
+      timerEl.textContent = `Time: ${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+      timeLeft--;
+
+      if (timeLeft < 0) {
+        clearInterval(countdown);
+        endExam("⏳ Time is up!");
+      }
+    }, 1000);
+
+    function loadQuestion() {
+      if (currentIndex >= shuffledQuestions.length) {
+        endExam("Exam completed!");
+        return;
+      }
+
+      selected = null;
+      const qObj = shuffledQuestions[currentIndex];
+      questionEl.textContent = `${currentIndex+1}. ${qObj.q}`;
+      optionsEl.innerHTML = "";
+
+      qObj.options.forEach((opt, i) => {
+        const label = document.createElement("label");
+        label.classList.add("option");
+        label.innerHTML = `<input type="radio" name="option" value="${i}"> ${opt}`;
+        optionsEl.appendChild(label);
+      });
+    }
+
+    nextBtn.addEventListener("click", () => {
+      const choice = document.querySelector("input[name='option']:checked");
+      if (!choice) {
+        alert("Please select an answer!");
+        return;
+      }
+      selected = parseInt(choice.value);
+      if (selected === shuffledQuestions[currentIndex].answer) {
+        score++;
+      }
+      currentIndex++;
+      loadQuestion();
+    });
+
+    function endExam(msg) {
+      clearInterval(countdown);
+      questionEl.style.display = "none";
+      optionsEl.style.display = "none";
+      nextBtn.style.display = "none";
+      resultEl.innerHTML = `
+        <p>${msg}</p>
+        <p>Your Score: ${score} / ${questions.length}</p>
+      `;
+    }
+
+    // Start with first question
+    loadQuestion();
+  </script>
+</body>
+</html>
